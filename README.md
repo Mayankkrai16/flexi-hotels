@@ -1,51 +1,75 @@
-# Flexi Hotels V7.2
+# Flexi Hotels
 
-Explore stays in India using LiteAPI, Booking COM via DataCrawler and Google Hotels via SerpApi. This is a local college project. No npm install is needed.
+Flexi Hotels helps travellers compare hotel prices across India. Search by destination, dates and guests to see nightly prices and full-stay totals in Indian rupees. You can compare offers for the same property or shortlist up to three different hotels side by side.
 
-## Start on Windows
+## Try a search
 
-1. Stop V7.1 with Ctrl+C. Extract the V7.2 ZIP to its own folder.
-2. Copy the working .env from V7.1 beside server.js in V7.2. Keep .env private. Use DEMO_DATA=0 and PROVIDER_DEBUG=0 with your existing keys.
-3. Double-click Start-Flexi.cmd or open this folder in VS Code and run node server.js. Look for build 7.2 and keep the window open.
-4. Open http://127.0.0.1:8000 and press Ctrl+F5. If you changed PORT use that port.
-5. Choose Mumbai from the suggestions. Pick two future nights, two adults and one room. Tick DataCrawler to query the second provider and search once.
-6. Select Multiple providers only to find matched hotels. If no results remain, clear the filter. Providers can return different hotels. Select two or three priced cards to compare them.
-7. Try List or Map. The map selector moves the pin between properties with coordinates. On smaller screens expand Search and filters.
+1. Choose **Mumbai**, select two future nights and set two adults in one room.
+2. Browse the results in **Grid**, **List** or **Map** view. Narrow them down by budget, guest rating, distance or amenities.
+3. Select **Compare** on two or three hotel cards, then choose **Compare hotels** to see prices, cancellation terms, taxes and amenities together.
+4. Save your favourites with the heart icon. Saved hotels, recent searches and display preferences stay in your browser.
 
-The original V7 folder remains usable. Without any configured provider the original demo cities are available. See RUNNING.md for more setup help.
+With multiple sources enabled, select **Multiple providers only** to find hotels with more than one price. Open **Compare prices** to inspect the individual offers.
 
-## Reading offers
+## How price comparison works
 
-- Each search requests the first DataCrawler page within a requested 20 km radius when enabled. DataCrawler is a third-party integration. The official Booking.com and Expedia modules remain inactive.
-- DataCrawler totals use all_inclusive_amount in INR. LiteAPI totals may have unknown tax coverage and sandbox rates are for testing. Nightly averages are rounded. Use the total for the stay.
-- Matching uses nearby coordinates and similar names. Ambiguous candidates stay separate. Verify addresses before relying on a match. The comparison tray displays the lowest shown offer for each hotel. Filters apply to reported features only. Missing amenities do not mean a hotel lacks them.
-- Percentage differences are reserved for comparable room, currency, meal, cancellation and tax fields. These fields are often missing. A price gap alone does not prove a saving.
-- A Booking.com link opens a fresh external search. It cannot guarantee an identical room or rate. This app does not take payments or reserve rooms.
-- Photos, descriptions, ratings and amenities depend on provider metadata. Larger thumbnails are attempted when available. Individual guest review text is unavailable in the supplied response. Home photos come from the original project.
+The Node.js server requests hotel data from the selected sources in parallel. It uses property names and geographic coordinates to match listings. When a match is ambiguous, the listings stay separate.
 
-## Data and quota
+| Source | What it provides |
+| --- | --- |
+| [LiteAPI](https://liteapi.travel/) | Hotel details, availability and room rates for the selected dates |
+| [Booking COM via DataCrawler](https://rapidapi.com/DataCrawler/api/booking-com15) | Nearby properties and stay totals including reported taxes |
+| [Google Hotels via SerpApi](https://serpapi.com/google-hotels-api) | Aggregated hotel prices for single-room searches |
 
-The server listens on the local computer. It caches successful searches for five minutes, shares identical in-flight requests and keeps DataCrawler results separate from the merged cache. Opening hotel details may reuse the last page for three minutes. Filters and shortlist controls use loaded data. Revisiting links with rapid=1 after cache expiry can use quota.
+**Compare the full stay total.** The nightly price is a rounded average. For example, a two-night stay costing ₹4,345 displays as ₹2,173 per night. Taxes, meals and cancellation terms can differ between offers, and Google Hotels may include a seller already shown elsewhere.
 
-The footer's Request activity shows local hotel-provider request counts since server start, including failed attempts. These are not billing figures. Use provider dashboards for quotas. The browser saves theme, view, search history, guest preferences and favourites locally. Recent searches and viewed stays have Clear buttons. Clear site data to remove all preferences.
+Flexi Hotels highlights the lowest displayed price. It only shows percentage differences when the relevant room and pricing terms match. Where available, external links let you check the final offer on the booking site. Flexi Hotels does not process reservations or payments.
 
-Maps load from OpenStreetMap when shown. Photos and fonts may load from external sites. Running the app requires Node.js 22+ and internet for remote content. Use node --test for offline checks.
+## Run locally
 
-## Finding more matching properties in 7.1
+Install [Node.js](https://nodejs.org/) 22 or later. The app uses built-in Node.js modules and has no npm dependencies.
 
-With both providers enabled, the summary reports unique priced properties and matches before filters. Tick Multiple providers only. Use Check next page within five minutes of the original search for one additional DataCrawler page per click. The app reuses the original LiteAPI data. It stops at five pages, when no fresh properties arrive, or when all priced LiteAPI properties have matches. No extra pages are requested automatically. Additional pages can return zero matches.
+```sh
+git clone https://github.com/Mayankkrai16/flexi-hotels.git
+cd flexi-hotels
+node server.js
+```
 
-If a request fails the existing results remain visible. Refreshing after the cache expires starts over at page one. The map and filters operate on the loaded results. Check the provider terms before comparing offers.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Without API keys, you can explore sample listings for Mumbai, Delhi, Goa and Shimla. These prices are labelled as demo data.
 
-## Google Hotels via SerpApi
+### Enable provider searches
 
-Register at https://serpapi.com/ and copy your private key into SERPAPI_KEY in .env. Leave the other keys unchanged. Restart the server. Select one room and tick Google Hotels via SerpApi. For a three-source search also tick DataCrawler and configure LiteAPI. No optional service is required to run the four-city demo.
+1. Copy [`.env.example`](.env.example) to `.env` in the same directory as `server.js`.
+2. Enter your credentials for the sources you want to use. Keep `DEMO_DATA=0` to avoid mixing sample listings with provider results.
+3. Restart the server. Use the search form checkboxes to include DataCrawler or Google Hotels.
 
-The Google Hotels search retrieves one result page per new query. It is an aggregator and may include the same seller as DataCrawler. The app displays one INR stay total per Google property, preferring after-tax totals. Results without a usable total are omitted. Google guest ratings are scaled to ten. The room type and cancellation details of this aggregated rate remain unknown. Inspect the actual booking terms before treating price differences as savings. Additional DataCrawler pages reuse cached Google results. Reopening an opted-in search after cache expiry may consume quota.
+| Variable | Purpose |
+| --- | --- |
+| `LITEAPI_KEY` | Enables LiteAPI hotel searches by default |
+| `RAPIDAPI_KEY` | Enables DataCrawler with an active Booking COM subscription |
+| `SERPAPI_KEY` | Enables Google Hotels through SerpApi |
 
-## Development
+Keep credentials in your private `.env` file. Leave the key fields in `.env.example` blank. Sandbox rates may differ from bookable prices.
 
-Run node --test with Node 22 or newer for offline tests. No npm packages are needed.
-The local server uses Node HTTP and fetch. Server adapters live in providers/. lib/match.js matches properties by distance and name. lib/hotels.js aggregates the results. The browser uses plain HTML, CSS and JavaScript.
+Successful searches are cached for five minutes. **Check next page** requests another DataCrawler page while reusing the other results. The **Request activity** panel shows local request counts since the server started.
 
-Keep .env private. Share .env.example with blank keys only. The server binds to the local machine. Publishing the repository does not deploy the backend. Verify image rights and provider display terms before public distribution.
+## Built with
+
+- **Frontend** — HTML, CSS and vanilla JavaScript
+- **Backend** — Node.js with built-in HTTP and Fetch APIs
+- **Location and maps** — Open-Meteo geocoding and OpenStreetMap
+- **Browser storage** — Local preferences, saved hotels and recent searches
+
+## Tests
+
+Run the offline tests from the project directory.
+
+```sh
+node --test
+```
+
+The tests cover property matching, price parsing, duplicate results, pagination and provider failures.
+
+## Author
+
+[Mayank Rai](https://github.com/Mayankkrai16)
