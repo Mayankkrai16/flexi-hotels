@@ -1,4 +1,12 @@
-# Flexi Hotels
+![Flexi Hotels — Compare hotel prices across India](docs/banner.png)
+
+<p align="center">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-286344?style=flat-square&amp;logo=nodedotjs&amp;logoColor=white">
+  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&amp;logo=javascript&amp;logoColor=222222">
+  <img alt="HTML5" src="https://img.shields.io/badge/HTML5-C74521?style=flat-square&amp;logo=html5&amp;logoColor=white">
+  <img alt="CSS" src="https://img.shields.io/badge/CSS-5041A3?style=flat-square&amp;logo=css&amp;logoColor=white">
+  <img alt="OpenStreetMap" src="https://img.shields.io/badge/OpenStreetMap-08685E?style=flat-square&amp;logo=openstreetmap&amp;logoColor=white">
+</p>
 
 Flexi Hotels helps travellers compare hotel prices across India. Search by destination, dates and guests to see nightly prices and full-stay totals in Indian rupees. You can compare offers for the same property or shortlist up to three different hotels side by side.
 
