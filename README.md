@@ -7,6 +7,7 @@
   <img alt="CSS" src="https://img.shields.io/badge/CSS-5041A3?style=flat-square&amp;logo=css&amp;logoColor=white">
   <img alt="OpenStreetMap" src="https://img.shields.io/badge/OpenStreetMap-08685E?style=flat-square&amp;logo=openstreetmap&amp;logoColor=white">
 </p>
+[![Flexi Hotels Tests](https://github.com/Mayankkrai16/flexi-hotels/actions/workflows/tests.yml/badge.svg)](https://github.com/Mayankkrai16/flexi-hotels/actions/workflows/tests.yml)
 
 Flexi Hotels helps travellers compare hotel prices across India. Search by destination, dates and guests to see nightly prices and full-stay totals in Indian rupees. You can compare offers for the same property or shortlist up to three different hotels side by side.
 
