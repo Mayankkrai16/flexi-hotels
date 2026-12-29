@@ -2,6 +2,31 @@
 
 Flexi Hotels helps travellers compare hotel prices across India. Search by destination, dates and guests to see nightly prices and full-stay totals in Indian rupees. You can compare offers for the same property or shortlist up to three different hotels side by side.
 
+![Flexi Hotels homepage with destination, dates and guest selection](docs/screenshots/homepage.webp)
+
+## Screenshots
+
+Select a preview to see it at full size. Prices and availability reflect the searches shown.
+
+| Search across three sources | Compare prices for the same hotel |
+| --- | --- |
+| [![Mumbai results from LiteAPI, DataCrawler and Google Hotels](docs/screenshots/search-results.webp)](docs/screenshots/search-results.webp) | [![Two nightly rates for each of two Mumbai airport hotels](docs/screenshots/provider-prices.webp)](docs/screenshots/provider-prices.webp) |
+
+### Compare a shortlist
+
+Check the full stay total, cancellation policy, taxes and amenities for up to three hotels together.
+
+![Three Mumbai hotels compared side by side in dark mode](docs/screenshots/shortlist.webp)
+
+<details>
+<summary>View hotel details and the location map</summary>
+
+<p align="center">
+  <img src="docs/screenshots/hotel-map.webp" width="600" alt="Hotel Pearl details, two-night price breakdown and location on OpenStreetMap">
+</p>
+
+</details>
+
 ## Try a search
 
 1. Choose **Mumbai**, select two future nights and set two adults in one room.
