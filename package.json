@@ -1,0 +1,8 @@
+{
+  "name": "flexi-hotels",
+  "version": "7.2.0",
+  "private": true,
+  "description": "Compare hotel prices in India using LiteAPI, DataCrawler and Google Hotels via SerpApi.",
+  "engines": {"node": ">=22"},
+  "scripts": {"start":"node server.js","test":"node --test"}
+}

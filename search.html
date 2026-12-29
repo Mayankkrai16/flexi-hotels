@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search hotels – Flexi Hotels</title><meta name="description" content="Compare hotel prices across booking providers in India.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css"></head>
+<body data-page="search" data-init="search"><div id="hdr"></div>
+<main class="wrap"><div class="srch"><form id="sform" class="filters"><details id="fbox"><summary>Search and filters</summary>
+<div class="sgrid" id="sgrid"><button class="btn go" type="submit">Search hotels</button></div>
+<div id="filters" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
+<div class="fg"><label>Price per night (₹)</label><div class="row2"><input id="f-min" type="number" min="0" step="1" placeholder="Min" aria-label="Minimum price"><input id="f-max" type="number" min="0" step="1" placeholder="Max" aria-label="Maximum price"></div></div>
+<input aria-label="Maximum nightly price" type="range" min="0" max="100000" step="500" value="100000" id="budget">
+  <div class="fg"><label class="chk"><input type="checkbox" id="f-many"> Multiple providers only</label>
+  <label class="chk"><input type="checkbox" id="f-pool"> Pool</label><label class="chk"><input type="checkbox" id="f-parking"> Free parking</label></div>
+  <div class="fg"><label>Property type<select id="f-kind"><option value="">All properties</option></select></label></div>
+  <div class="fg"><label>From search point<select id="f-dist"><option value="">Any distance</option><option value="2">Within 2 km</option><option value="5">Within 5 km</option><option value="10">Within 10 km</option><option value="20">Within 20 km</option></select></label></div>
+  <div class="fg"><label for="f-stars">Star rating</label><select id="f-stars"><option value="">Any</option><option value="3">3 stars and up</option><option value="4">4 stars and up</option><option value="5">5 stars</option></select></div>
+<div class="fg"><label for="f-rating">Guest rating</label><select id="f-rating"><option value="">Any</option><option value="7">7+ Good</option><option value="8">8+ Very good</option><option value="9">9+ Excellent</option></select></div>
+<div class="fg"><label class="chk"><input type="checkbox" id="f-bb"> Breakfast included</label><label class="chk"><input type="checkbox" id="f-fc"> Free cancellation</label></div>
+<div class="fg"><button type="button" class="btn alt" style="width:100%" id="f-clear">Clear filters</button></div></div></details></form>
+<div><h1 id="title" style="font-size:28px">Search hotels</h1><div id="banner" style="margin-top:12px"></div>
+<div class="bar-t"><span id="count" class="muted" aria-live="polite"></span><div style="display:flex;gap:8px;align-items:center"><label for="f-sort" style="margin:0">Sort by</label>
+<select id="f-sort"><option value="low">Lowest price</option><option value="high">Highest price</option><option value="rating">Guest rating</option></select></div></div>
+<div id="views" class="chips"><button class="chip" data-view="grid">Grid</button><button class="chip" data-view="list">List</button><button class="chip" data-view="map">Map</button></div>
+  <div id="map"></div><div id="compareBar" hidden></div><div class="grid two" id="results"></div></div></div></main><div id="ftr"></div>
+<script src="js/places.js"></script><script src="js/explore.js"></script><script src="js/app.js"></script></body></html>
