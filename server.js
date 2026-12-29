@@ -64,5 +64,5 @@ http.createServer(async (req, res) => {
   const f = p === "/" ? "/index.html" : p;
   if (f.includes("..") || !/^\/(?:[\w-]+\.html|(?:js|css|images)\/[\w\/.-]+)$/.test(f)) { res.writeHead(404); return res.end("Not found"); }
   fs.readFile(path.join(__dirname, f), (err, b) => err ? (res.writeHead(404), res.end("Not found")) : (res.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }), res.end(b)));
-}).listen(PORT, "127.0.0.1", () => console.log(`Flexi Hotels on http://127.0.0.1:${PORT}  (places provider: ${PROVIDER}) – build 7.2`
+}).listen(PORT, E.RENDER ? "0.0.0.0" : "127.0.0.1", () => console.log(`Flexi Hotels on http://127.0.0.1:${PORT}  (places provider: ${PROVIDER}) – build 7.2`
   + `\nLiteAPI key: ${E.LITEAPI_KEY ? "found (" + E.LITEAPI_KEY.length + " characters)" : "NOT set -> only demo data for 4 cities"}`));
