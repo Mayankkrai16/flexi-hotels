@@ -34,7 +34,7 @@ function historyRows(){
       const q=new URLSearchParams(x.q);
       if(q.get('in')<iso(new Date())){q.delete('in');q.delete('out')}
       q.delete('rapid');q.delete('serp');
-      if(i&&q.has('in'))return '<a class="chip" href="hotel.html?id='+encodeURIComponent(x.id)+'&stay='+encodeURIComponent(x.q)+'">'+esc(x.name)+(/^(rapid|serp)=1|&(rapid|serp)=1/.test(x.q)?' · uses quota':'')+'</a>';
+      if(i&&q.has('in'))return '<a class="chip" href="hotel.html?id='+encodeURIComponent(x.id)+'&stay='+encodeURIComponent(x.q)+'">'+esc(x.name)+'</a>';
       return '<a class="chip" href="search.html?'+esc(q)+'">'+esc(x.name)+(i?' · Search area':q.has('in')?' · '+fmtDate(q.get('in'))+' – '+fmtDate(q.get('out')):'')+'</a>';
     }).join('')+'</div></section>';
   }).join('');

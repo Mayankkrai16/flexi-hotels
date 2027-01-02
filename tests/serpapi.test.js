@@ -17,12 +17,12 @@ test('foreign currency, missing totals and API errors',()=>{
 });
 test('skip multiple rooms, share identical requests, include children',async t=>{
  let calls=0;
- t.mock.method(global,'fetch',async url=>{
+ t.mock.method(require('../lib/usage'),'request',async (provider,url)=>{
    calls++;
    const p=new URL(url).searchParams;
    assert.equal(p.get('children_ages'),'5,9');
    assert.equal(p.get('currency'),'INR');
-   return Response.json(body);
+   return {ok:true, json:async () => body};
  });
  assert.deepEqual(await api.search({...q,rooms:2}),[]);
  await Promise.all([1,2].map(()=>api.search({...q,ages:[5,9]})));

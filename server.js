@@ -33,6 +33,7 @@ function limited(ip) { const t = Date.now(), a = (hits.get(ip) || []).filter(x =
 
 http.createServer(async (req, res) => {
   let u,p; try {u=new URL(req.url,"http://x");p=decodeURIComponent(u.pathname);} catch {return json(res,400,{error:"bad_request"});}
+  if(p.startsWith("/api/auth/"))return require("./lib/auth")(req,res,p,json);
   if (p === "/api/places" || p === "/api/place") {
     if (limited(req.socket.remoteAddress)) return json(res, 429, { error: "rate_limited" }, { "Retry-After": "30" });
     try {
@@ -52,7 +53,7 @@ http.createServer(async (req, res) => {
     if (limited(req.socket.remoteAddress)) return json(res, 429, { error: "rate_limited" });
     const g = k => u.searchParams.get(k) || "", num = (k, a, b) => { const n = +g(k); return Number.isInteger(n) && n >= a && n <= b ? n : null; };
     const ages = g("ages") ? g("ages").split(",").map(Number) : [], d = s => /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(new Date(s));
-    const q = { serp:g("serp")==="1", rapid: g("rapid") === "1", city: g("city"), country: g("country"), lat: +g("lat"), lon: +g("lon"), checkin: g("checkin"), checkout: g("checkout"), adults: num("adults", 1, 8), rooms: num("rooms", 1, 4), ages };
+    const q = { serp: E.ENABLE_SERPAPI !== "0" && +g("rooms") === 1, rapid: E.ENABLE_DATACRAWLER !== "0", city: g("city"), country: g("country"), lat: +g("lat"), lon: +g("lon"), checkin: g("checkin"), checkout: g("checkout"), adults: num("adults", 1, 8), rooms: num("rooms", 1, 4), ages };
     q.nights = d(q.checkin) && d(q.checkout) ? Math.round((new Date(q.checkout) - new Date(q.checkin)) / 864e5) : 0;
     if (!/^[\p{L}\p{M}\s.'’,-]{2,60}$/u.test(q.city) || !g("lat") || !g("lon") || Math.abs(q.lat)>90 || Math.abs(q.lon)>180 || !isFinite(q.lat) || !isFinite(q.lon) || !q.adults || !q.rooms || q.adults < q.rooms || q.nights < 1 || q.nights > 30 || q.checkin < new Date().toISOString().slice(0, 10) || ages.length > 6 || ages.some(a => !(a >= 0 && a <= 17))) return json(res, 400, { error: "bad_request" });
     if(req.method==="POST" && g("page")){
@@ -62,7 +63,13 @@ http.createServer(async (req, res) => {
     try { return json(res, 200, await hotels.search(q)); } catch (e) { console.error("search error:", e.message); return json(res, 502, { error: "search_failed" }); }
   }
   const f = p === "/" ? "/index.html" : p;
+  res.setHeader("X-Content-Type-Options","nosniff");
+  res.setHeader("X-Frame-Options","DENY");
+  if(f==="/login.html"){
+    res.setHeader("Cache-Control","no-store");
+    res.setHeader("Content-Security-Policy","default-src \x27self\x27; object-src \x27none\x27; base-uri \x27none\x27; frame-ancestors \x27none\x27; form-action \x27none\x27");
+  }
   if (f.includes("..") || !/^\/(?:[\w-]+\.html|(?:js|css|images)\/[\w\/.-]+)$/.test(f)) { res.writeHead(404); return res.end("Not found"); }
   fs.readFile(path.join(__dirname, f), (err, b) => err ? (res.writeHead(404), res.end("Not found")) : (res.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }), res.end(b)));
-}).listen(PORT, E.RENDER ? "0.0.0.0" : "127.0.0.1", () => console.log(`Flexi Hotels on http://127.0.0.1:${PORT}  (places provider: ${PROVIDER}) – build 7.2`
+}).listen(PORT, E.RENDER ? "0.0.0.0" : "127.0.0.1", () => console.log(`Flexi Hotels on http://${E.RENDER ? "0.0.0.0" : "127.0.0.1"}:${PORT}  (places provider: ${PROVIDER}) – build 7.2`
   + `\nLiteAPI key: ${E.LITEAPI_KEY ? "found (" + E.LITEAPI_KEY.length + " characters)" : "NOT set -> only demo data for 4 cities"}`));

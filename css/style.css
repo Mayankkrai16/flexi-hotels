@@ -149,3 +149,21 @@ dialog::backdrop{background:#06232391}dialog td{min-width:150px}dialog th{min-wi
 .coverage small{flex-basis:100%;font-size:13px}
 .coverage small:empty{display:none}
 .coverage button:disabled{opacity:.65;cursor:progress}
+
+/* Accounts */
+#accountLink{font-weight:700;color:var(--teal);border:1px solid var(--line)}
+.entry{padding:clamp(24px,4vw,64px);align-self:center;overflow-wrap:anywhere}
+.entry label{display:block;margin:16px 0 6px}
+.entry input,.entry .btn{width:100%;min-height:46px}
+.entry .btn{margin:22px 0 12px}
+.secret{position:relative}
+.secret input{padding-right:70px}
+.secret button,#switchLogin{background:none;border:0;color:var(--teal);font:600 14px var(--f);cursor:pointer}
+.secret button{position:absolute;right:6px;top:0;height:100%}
+#switchLogin{width:100%;padding:8px}
+#guest{display:block;border-top:1px solid var(--line);padding-top:16px;text-align:center}
+#notice:empty{display:none}
+@media(max-width:700px){
+.hdr .wrap{flex-wrap:wrap;height:auto;padding-block:8px;justify-content:center}
+.hdr .nav{margin:0 auto;justify-content:center}
+}

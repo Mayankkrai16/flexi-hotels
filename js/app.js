@@ -2,20 +2,20 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const inr = n => "₹" + Number(n).toLocaleString("en-IN");
-const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("fx_" + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("fx_" + k, JSON.stringify(v)); } catch { } } };
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(storageKey(k))) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(storageKey(k), JSON.stringify(v)); } catch { } } };
 const iso = d => d.toISOString().slice(0, 10), addDays = (s, n) => { const d = new Date(s + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
 const fmtDate = s => new Date(s + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 const BOARD = { other_meals: "Meals included (not breakfast)", room_only: "Room only", breakfast: "Breakfast included", half_board: "Half board", full_board: "Full board", all_inclusive: "All inclusive" };
 const boardTxt = b => BOARD[b] || "Meals: not stated", cancelTxt = r => r === true ? "Free cancellation" : r === false ? "Non-refundable" : "Cancellation: not stated";
-const ERR = { rate_limited: "hit its rate limit", timeout: "timed out", unavailable: "is temporarily unavailable", auth: "is not accepting our credentials (check the API key on the server)", rejected: "rejected this search request", network: "could not be reached" };
+const ERR = { rate_limited: "hit its rate limit", timeout: "timed out", unavailable: "is temporarily unavailable", auth: "is temporarily unavailable", rejected: "rejected this search request", network: "could not be reached" };
 
 /* ---------- search state <-> URL ---------- */
 function defaults() { const t = iso(new Date()), s = store.get("dates", null); return s && s.in >= t && s.out > s.in ? s : { in: addDays(t, 1), out: addDays(t, 2) }; }
 function fromParams(P) {
   const d = defaults();
-  return { serp:P.get("serp")==="1", rapid:P.get("rapid")==="1", place: paramsToPlace(P), in: P.get("in") || d.in, out: P.get("out") || d.out, adults: +P.get("adults") || store.get("guests",2), ages: (P.get("ages") || "").split(",").filter(x => x !== "").map(Number), rooms: +P.get("rooms") || store.get("rooms",1) };
+  return { place: paramsToPlace(P), in: P.get("in") || d.in, out: P.get("out") || d.out, adults: +P.get("adults") || store.get("guests",2), ages: (P.get("ages") || "").split(",").filter(x => x !== "").map(Number), rooms: +P.get("rooms") || store.get("rooms",1) };
 }
-const toParams = S => new URLSearchParams({ ...(S.serp && S.rooms===1 ? {serp:"1"} : {}), ...(S.rapid ? {rapid:"1"} : {}), ...placeParams(S.place), in: S.in, out: S.out, adults: S.adults, rooms: S.rooms, ...(S.ages.length ? { ages: S.ages.join(",") } : {}) });
+const toParams = S => new URLSearchParams({ ...placeParams(S.place), in: S.in, out: S.out, adults: S.adults, rooms: S.rooms, ...(S.ages.length ? { ages: S.ages.join(",") } : {}) });
 const nightsOf = S => Math.max(1, Math.round((new Date(S.out) - new Date(S.in)) / 864e5));
 
 /* ---------- shared layout / wishlist ---------- */
@@ -24,7 +24,7 @@ function toast(msg) { $(".toast")?.remove(); const t = Object.assign(document.cr
 function updateCount() { const n = wish().length, e = $("#wcount"); if (e) { e.textContent = n; e.hidden = !n; } }
 function layout() {
   const pg = new URLSearchParams(location.search).get("saved") === "1" ? "saved" : document.body.dataset.page, cur = k => pg === k ? 'aria-current="page"' : "";
-  $("#hdr").outerHTML = `<header class="hdr"><div class="wrap"><a class="logo" href="index.html"><i></i><span>Flexi Hotels</span></a><nav class="nav" aria-label="Main"><a href="index.html" ${cur("home")}>Home</a><a href="search.html" ${cur("search")}>Search</a><a href="search.html?saved=1" ${cur("saved")}>Saved<span class="cnt" id="wcount" hidden></span></a></nav></div></header>`;
+  $("#hdr").outerHTML = `<header class="hdr"><div class="wrap"><a class="logo" href="index.html"><i></i><span>Flexi Hotels</span></a><nav class="nav" aria-label="Main"><a href="index.html" ${cur("home")}>Home</a><a href="search.html" ${cur("search")}>Search</a><a href="search.html?saved=1" ${cur("saved")}>Saved<span class="cnt" id="wcount" hidden></span></a><a id="accountLink" href="login.html" ${cur("login")}>Log in</a></nav></div></header>`;
   $("#ftr").outerHTML = `<footer class="ftr"><div class="wrap"><p><b>Flexi Hotels</b> is a college project. Prices come from the providers listed on each result, for your dates and guests, and can change before booking. Entries marked <b>Demo data</b> are samples, not live prices.</p><p><button class="chip" id="usage">Request activity</button></p></div></footer>`;
   updateCount();
 }
@@ -43,23 +43,11 @@ function formHTML() {
 }
 function bindForm(S, onPick) {
   $("#sgrid").insertAdjacentHTML("afterbegin", formHTML());
-  $("#sgrid").insertAdjacentHTML("afterend", '<label style="display:flex;align-items:center;gap:8px;margin-top:12px"><input style="width:17px;height:17px" type="checkbox" id="rapid"> Include Booking COM via DataCrawler (uses your search quota)</label>');
-  $("#sgrid").insertAdjacentHTML("afterend",'<label class="chk" style="margin-top:12px"><input type="checkbox" id="serp"> Google Hotels via SerpApi (one room, uses quota)</label>');
-  const syncSerp=()=>{
-    const disabled=Number($("#rooms").value)>1;
-    $("#serp").disabled=disabled;
-    if(disabled)S.serp=false;
-    $("#serp").checked=!!S.serp;
-  };
-  $("#serp").onchange=e=>S.serp=e.target.checked;
-  $("#rooms").addEventListener("change",syncSerp);
-  $("#rapid").checked = !!S.rapid;
-  $("#rapid").onchange = e => S.rapid = e.target.checked;
   $("#sform").addEventListener("submit",e=>{if(S.adults<S.rooms){e.preventDefault();e.stopImmediatePropagation();toast("Select at least one adult per room");}});
   const pk = makePicker($("#pk"), { id: "f-place", onSelect: p => { S.place = p; onPick?.(); }, onClear: () => S.place = null }); if (S.place) pk.set(S.place);
   $("#in").value = S.in; $("#out").value = S.out; $("#in").min = iso(new Date()); $("#adults").value = S.adults; $("#rooms").value = S.rooms; $("#kids").value = S.ages.length;
   const ages = () => { $("#ages").innerHTML = S.ages.map((a, i) => `<div><label for="age${i}">Child ${i + 1} age</label><select id="age${i}" data-age="${i}">${Array.from({ length: 18 }, (_, y) => `<option ${y === a ? "selected" : ""}>${y}</option>`).join("")}</select></div>`).join(""); };
-  ages();syncSerp();
+  ages();
   $("#sform").addEventListener("change", e => {
     if (e.target.id === "kids") { const n = +e.target.value; S.ages = Array.from({ length: n }, (_, i) => S.ages[i] ?? 8); ages(); }
     if (e.target.dataset.age) S.ages[+e.target.dataset.age] = +e.target.value;
@@ -112,7 +100,7 @@ const banner = (d, S) => (d.hotels.length && d.hotels.every(h => !h.offers.lengt
   d.status.filter(s => !s.ok).map(s => `<div class="callout warn"><b>${esc(s.name)}</b> ${ERR[s.error] || "is temporarily unavailable"}${s.detail ? ` (${esc(s.detail)})` : ""}; results may be incomplete.</div>`).join("");
 
 async function load(S,page) {
-  const q = new URLSearchParams({ serp:S.serp && S.rooms===1?"1":"0", rapid:S.rapid?"1":"0", city: S.place.name, country: S.place.country, lat: S.place.lat, lon: S.place.lon, checkin: S.in, checkout: S.out, adults: S.adults, rooms: S.rooms, ages: S.ages.join(",") });
+  const q = new URLSearchParams({ city: S.place.name, country: S.place.country, lat: S.place.lat, lon: S.place.lon, checkin: S.in, checkout: S.out, adults: S.adults, rooms: S.rooms, ages: S.ages.join(",") });
   if(page)q.set("page",page);
   const r = await fetch("/api/hotels/search?" + q,page?{method:"POST"}:{}), d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || "failed"); return d;
 }
@@ -133,7 +121,7 @@ function search() {
     history.replaceState(null, "", "?" + new URLSearchParams({ ...Object.fromEntries(toParams(S)), ...Object.fromEntries(Object.entries(F).filter(([, v]) => v && v !== "low").map(([k, v]) => [k, v === true ? 1 : v])) }));
     $("#count").textContent = `${r.length} of ${data.hotels.length} hotel${data.hotels.length === 1 ? "" : "s"} · ${n} night${n > 1 ? "s" : ""}, ${S.adults} adult${S.adults > 1 ? "s" : ""}${S.ages.length ? `, ${S.ages.length} child${S.ages.length > 1 ? "ren" : ""}` : ""}, ${S.rooms} room${S.rooms > 1 ? "s" : ""}`;
     $("#banner").innerHTML = banner(data, S);
-    if(S.rapid || S.serp)showCoverage();
+    if(data.connected)showCoverage();
     $("#results").innerHTML = r.length ? r.map(h => card(h, S)).join("") : `<div class="empty"><h3>${data.hotels.length ? "No hotels match your filters" : !data.connected ? `No hotel provider is connected for ${esc(S.place.name)}` : `No hotels found for ${esc(S.place.name)}`}</h3><p class="muted" style="margin:0">${data.hotels.length ? "Try widening the price range or removing a filter. Breakfast and cancellation filters only match offers where the provider states those terms." : !data.connected ? "Only demo data for four cities is available until you add a hotel API key (LITEAPI_KEY in the server .env). See the provider status on the home page." : `The connected providers returned no hotels or availability for ${fmtDate(S.in)} to ${fmtDate(S.out)}. Try other dates, or a larger nearby city.`}</p></div>`;
     view(r);
   };
@@ -144,13 +132,13 @@ function search() {
     const google=data.status.find(s=>s.id==="serpapi");
     const sources=[];
     if(data.status.some(s=>s.id==="liteapi"))sources.push("LiteAPI "+c.lite);
-    if(S.rapid)sources.push(dc ? "DataCrawler "+c.dc+" across "+c.pages+" page(s)" : "DataCrawler key missing");
-    if(S.serp)sources.push(S.rooms!==1?"Google Hotels requires one room":google?"Google Hotels "+c.google:"SerpApi key missing");
+    if(dc)sources.push("Booking.com via DataCrawler "+c.dc);
+    if(google)sources.push("Google Hotels "+c.google);
     $("#banner").insertAdjacentHTML("beforeend",`<section class="coverage">
-      <div><b>${c.multi} hotels with multiple prices${S.serp && S.rapid?" · "+c.triple+" with all three":""}</b>
+      <div><b>${c.multi} hotels with multiple prices${sources.length===3?" · "+c.triple+" with all three":""}</b>
       <div class="muted sm">Priced before filters · ${esc(sources.join(" · "))}</div></div>
       ${c.more?'<button id="moreRates" class="btn sm" '+(busy?'disabled':'')+'>'+(busy?'Checking…':'Check next page')+'</button>':''}
-      <small>${c.more?'Each click uses up to one RapidAPI request. ':''}Room terms and taxes can differ. Google Hotels may include offers from other listed sites.</small>
+      <small>Room terms and taxes may differ. Google Hotels may include offers from other listed sites.</small>
       <small role="status">${esc(note)}</small></section>`);
     if(c.more)$("#moreRates").onclick=async()=>{
       if(busy)return;
@@ -242,6 +230,26 @@ async function detail() {
     : `<div class="panel muted">${new Set(h.offers.map(x => x.provider)).size < 2 ? "Only one provider returned offers for this hotel, so there is nothing to compare yet. We don't create comparisons we can't verify." : "Room, tax, meal or cancellation details differ or are incomplete. Review the offers above."}</div>`}</section>`;
   details(h,S,q);
 }
-layout();
-shell();
-({ home, search, detail }[document.body.dataset.init] || (() => { }))();
+let account=null;
+function storageKey(k){
+  return 'fx_'+(account && ['wish','viewed','trips','last','dates','rooms','guests'].includes(k)?account.id+'_':'')+k;
+}
+async function authRequest(action,fields){
+  const options=fields?{method:'POST',headers:{'Content-Type':'application/json','X-Flexi':'1'},body:JSON.stringify(fields)}:{};
+  const response=await fetch('/api/auth/'+action,{...options,signal:AbortSignal.timeout(22000)});
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||'Please try again.');
+  return data;
+}
+window.addEventListener('pageshow', e=>{if(e.persisted)location.reload()});
+async function startApp(){
+  let session;
+  try{session=await authRequest('session')}catch{session={configured:false}}
+  account=session.user||null;
+  layout();shell();
+  if(account)$('#accountLink').textContent='Account';
+  if(!session.configured && !account)$('#accountLink').hidden=true;
+  if(document.body.dataset.init==='login')loginPage(session.configured);
+  else ({home,search,detail}[document.body.dataset.init]||(()=>{}))();
+}
+startApp();
